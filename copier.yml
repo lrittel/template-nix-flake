@@ -64,7 +64,7 @@ add_app:
   help: Should an app be added?
   default: false
 
-add_ci:
+use_github_workflow:
   type: bool
   help: Should a GitHub Actions workflow running the checks be added?
   default: false
@@ -76,6 +76,12 @@ nixpkgs_version:
   when: false
 
 _subdirectory: "template"
+
+_migrations:
+  # Keeps the answer to add_ci, the former name of use_github_workflow. Without
+  # it, an update would fall back to the default and delete the workflow.
+  - command: sed -i "s/^add_ci:/use_github_workflow:/" "{{ _copier_conf.answers_file }}"
+    when: "{{ _stage == 'before' }}"
 
 _tasks:
   - nix flake lock "path:."

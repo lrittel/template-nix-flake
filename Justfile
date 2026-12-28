@@ -40,7 +40,6 @@ create-test-projects: clean-test-projects
 
     # Everything
     just _create-test-project all-features \
-        --data add_git_hooks=true \
         --data add_package=true \
         --data add_app=true \
         --data use_github_workflow=true \

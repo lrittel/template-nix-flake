@@ -5,9 +5,8 @@ supported systems and whether unfree packages are allowed. The flake always
 includes a formatter (`nix fmt`), a formatting check (`nix flake check`) and a
 `.gitignore`, and optionally adds:
 
-- a devshell with project-specific packages, optionally enabled automatically
-  via direnv
-- git hooks (`nixfmt`, `statix`, `deadnix`), if there is a devshell
+- a devshell with project-specific packages, enabled automatically via direnv, and
+  git hooks (`nixfmt`, `statix`, `deadnix`, and `gitlint` for conventional commits)
 - Git LFS support, with the file patterns to track
 - an empty package
 - an app, which runs the package if there is one

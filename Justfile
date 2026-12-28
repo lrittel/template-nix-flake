@@ -43,7 +43,7 @@ create-test-projects: clean-test-projects
         --data add_git_hooks=true \
         --data add_package=true \
         --data add_app=true \
-        --data add_ci=true \
+        --data use_github_workflow=true \
         --data add_lfs=true \
         --data lfs_patterns="*.bin"
 

@@ -1,14 +1,14 @@
-# Template for a Nix devshell based on a Nix flake and direnv
+# Template for a general-purpose Nix flake
 
-A small template to quickly create a devshell to install project-specific
-packages.
+A small, general-purpose template to quickly create a Nix flake. It currently
+provides a devshell for installing project-specific packages.
 
 Usage:
 
 ```bash
 # Without Nix
-copier copy --trust "https://github.com/lrittel/template-nix-devshell.git" <destination>
+copier copy --trust "https://github.com/lrittel/template-nix-flake.git" <destination>
 
 # With Nix
-nix run "github:lrittel/template-nix-devshell" -- copy --trust <destination>
+nix run "github:lrittel/template-nix-flake" -- copy --trust <destination>
 ```

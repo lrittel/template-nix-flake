@@ -52,7 +52,7 @@
               name = "run-copier";
               runtimeInputs = requiredTools pkgs;
               text = ''
-                ${./run-copier.sh} gh:lrittel/template-nix-devshell "$@"
+                ${./run-copier.sh} gh:lrittel/template-nix-flake "$@"
               '';
             };
           in

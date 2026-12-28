@@ -33,25 +33,13 @@ lfs_patterns:
 
 add_devshell:
   type: bool
-  help: Should a devshell be added?
+  help: Should a devshell be added? It comes with direnv and Git hooks (nixfmt, statix, deadnix, gitlint).
   default: true
 
 packages:
   type: str
   help: Which packages should be installed in the devshell? (space-separated)
   default: ""
-  when: "{{ add_devshell }}"
-
-use_direnv:
-  type: bool
-  help: Should the devshell be enabled automatically with direnv?
-  default: true
-  when: "{{ add_devshell }}"
-
-add_git_hooks:
-  type: bool
-  help: Should git hooks (nixfmt, statix, deadnix) be added?
-  default: false
   when: "{{ add_devshell }}"
 
 add_package:

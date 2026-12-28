@@ -1,0 +1,7 @@
+{% if add_devshell and use_direnv -%}
+/.direnv/
+{% endif -%}
+/result
+{% if add_devshell and add_git_hooks -%}
+/.pre-commit-config.yaml
+{% endif -%}

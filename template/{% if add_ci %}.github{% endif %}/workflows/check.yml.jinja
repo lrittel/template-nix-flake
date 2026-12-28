@@ -1,0 +1,24 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+{%- for system in systems %}
+          - {{ {"x86_64-linux": "ubuntu-latest", "aarch64-linux": "ubuntu-24.04-arm", "aarch64-darwin": "macos-latest"}[system] }}
+{%- endfor %}
+    runs-on: {% raw %}${{ matrix.os }}{% endraw %}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix flake check
+{%- if add_package %}
+      - run: nix build
+{%- endif %}

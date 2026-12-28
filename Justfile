@@ -8,10 +8,10 @@ _create-test-project name *EXTRA_ARGS:
     mkdir -p "test/{{ name }}/files"
 
     shift && \
-        copier copy . "test/{{ name }}/files" --trust \
+        copier copy . "test/{{ name }}/files" --trust --defaults \
             "$@"
 
-    direnv allow "test/{{ name }}/files"
+    test ! -f "test/{{ name }}/files/.envrc" || direnv allow "test/{{ name }}/files"
 
 [group("test")]
 create-test-projects: clean-test-projects
@@ -25,8 +25,20 @@ create-test-projects: clean-test-projects
     just _create-test-project with-packages \
         --data packages="cowsay"
 
+    # App only
+    just _create-test-project app-only \
+        --data add_devshell=false \
+        --data add_app=true
+
+    # Everything
+    just _create-test-project all-features \
+        --data add_git_hooks=true \
+        --data add_package=true \
+        --data add_app=true \
+        --data add_ci=true
+
     # Via nix run
-    nix run "." -- copy test/nix-run/files --trust \
+    nix run "." -- copy test/nix-run/files --trust --defaults \
         --data packages="cowsay"
     direnv allow test/nix-run/files
 

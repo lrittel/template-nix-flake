@@ -1,7 +1,62 @@
+description:
+  type: str
+  help: How should the flake be described?
+  default: "A Nix Flake"
+
+systems:
+  type: str
+  help: Which systems should be supported?
+  multiselect: true
+  choices:
+    - x86_64-linux
+    - aarch64-linux
+    - aarch64-darwin
+  default:
+    - x86_64-linux
+  validator: "{% if not systems %}Select at least one system.{% endif %}"
+
+allow_unfree:
+  type: bool
+  help: Should unfree packages be allowed?
+  default: false
+
+add_devshell:
+  type: bool
+  help: Should a devshell be added?
+  default: true
+
 packages:
   type: str
-  help: Which packages should be installed? (space-separated)
+  help: Which packages should be installed in the devshell? (space-separated)
   default: ""
+  when: "{{ add_devshell }}"
+
+use_direnv:
+  type: bool
+  help: Should the devshell be enabled automatically with direnv?
+  default: true
+  when: "{{ add_devshell }}"
+
+add_git_hooks:
+  type: bool
+  help: Should git hooks (nixfmt, statix, deadnix) be added?
+  default: false
+  when: "{{ add_devshell }}"
+
+add_package:
+  type: bool
+  help: Should a package be added?
+  default: false
+
+add_app:
+  type: bool
+  help: Should an app be added?
+  default: false
+
+add_ci:
+  type: bool
+  help: Should a GitHub Actions workflow running the checks be added?
+  default: false
 
 _subdirectory: "template"
 

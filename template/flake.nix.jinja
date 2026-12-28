@@ -1,68 +1,142 @@
+{%- set hooks = add_devshell and add_git_hooks -%}
 {
-  description = "A development environment as a Nix Flake";
+  description = "{{ description | replace('\\', '\\\\') | replace('"', '\\"') | replace('${', '\\${') }}";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+{%- if hooks %}
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+{%- endif %}
   };
 
   outputs =
     {
+{%- if hooks or (add_package and add_app) %}
+      self,
+{%- else %}
       # self,
+{%- endif %}
       nixpkgs,
+{%- if hooks %}
+      git-hooks,
+{%- endif %}
       ...
     }:
     let
-      systems = [ "x86_64-linux" ];
+{%- if systems | length == 1 %}
+      systems = [ "{{ systems[0] }}" ];
+{%- else %}
+      systems = [
+{%- for system in systems %}
+        "{{ system }}"
+{%- endfor %}
+      ];
+{%- endif %}
       forAllSystems = nixpkgs.lib.genAttrs systems;
       mkPkgs =
         system:
         import nixpkgs {
           inherit system;
           config = {
-            allowUnfree = true;
+            allowUnfree = {{ allow_unfree | lower }};
           };
           overlays = [ ];
         };
-      requiredTools =
-        pkgs: with pkgs; [
-          copier
-          just
-          {{ packages.split() | join('\n') | indent(2 * 5) }}
-        ];
     in
     {
+      formatter = forAllSystems (system: (mkPkgs system).nixfmt-tree);
+
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = mkPkgs system;
+        in
+        {
+          formatting = pkgs.runCommandLocal "check-formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+            find ${./.} -name '*.nix' -exec nixfmt --check {} +
+            touch $out
+          '';
+{%- if hooks %}
+          pre-commit = git-hooks.lib.${system}.run {
+            src = ./.;
+            hooks = {
+              deadnix.enable = true;
+              nixfmt.enable = true;
+              statix.enable = true;
+            };
+          };
+{%- endif %}
+        }
+      );
+{%- if add_devshell %}
+
       devShells = forAllSystems (system: {
         default =
           let
             pkgs = mkPkgs system;
+{%- if hooks %}
+            inherit (self.checks.${system}.pre-commit) shellHook enabledPackages;
+{%- endif %}
           in
           pkgs.mkShell {
-            packages = requiredTools pkgs;
-
-            shellHook = ''
-              echo "Starting development environment..."
-            '';
+{%- if hooks %}
+            inherit shellHook;
+            buildInputs = enabledPackages;
+{%- endif %}
+{%- if packages.split() %}
+            packages = with pkgs; [
+              {{ packages.split() | join('\n') | indent(14) }}
+            ];
+{%- else %}
+            packages = [ ];
+{%- endif %}
           };
       });
+{%- endif %}
+{%- if add_package %}
+
+      packages = forAllSystems (system: {
+        default =
+          let
+            pkgs = mkPkgs system;
+          in
+          pkgs.writeShellApplication {
+            name = "app";
+            runtimeInputs = [ ];
+            text = "";
+          };
+      });
+{%- endif %}
+{%- if add_app %}
+{%- if add_package %}
+
+      apps = forAllSystems (system: {
+        default = {
+          type = "app";
+          program = nixpkgs.lib.getExe self.packages.${system}.default;
+        };
+      });
+{%- else %}
 
       apps = forAllSystems (system: {
         default =
           let
             pkgs = mkPkgs system;
             package = pkgs.writeShellApplication {
-              name = "run-copier";
-
-              runtimeInputs = requiredTools pkgs;
-
-              text = ''
-                copier "$@"
-              '';
+              name = "app";
+              runtimeInputs = [ ];
+              text = "";
             };
           in
           {
             type = "app";
-            program = "${package}/bin/run-copier";
+            program = "${package}/bin/app";
           };
       });
+{%- endif %}
+{%- endif %}
     };
 }

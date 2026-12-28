@@ -1,7 +1,18 @@
 # Template for a general-purpose Nix flake
 
-A small, general-purpose template to quickly create a Nix flake. It currently
-provides a devshell for installing project-specific packages.
+A small, general-purpose template to quickly create a Nix flake. You choose the
+supported systems and whether unfree packages are allowed. The flake always
+includes a formatter (`nix fmt`), a formatting check (`nix flake check`) and a
+`.gitignore`, and optionally adds:
+
+- a devshell with project-specific packages, optionally enabled automatically
+  via direnv
+- git hooks (`nixfmt`, `statix`, `deadnix`), if there is a devshell
+- an empty package
+- an app, which runs the package if there is one
+- a GitHub Actions workflow running the checks
+
+The flake description is configurable too.
 
 Usage:
 

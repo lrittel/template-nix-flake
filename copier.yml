@@ -69,6 +69,12 @@ add_ci:
   help: Should a GitHub Actions workflow running the checks be added?
   default: false
 
+# Hidden and not stored, so `copier update` picks up version bumps.
+nixpkgs_version:
+  type: str
+  default: "26.11"
+  when: false
+
 _subdirectory: "template"
 
 _tasks:

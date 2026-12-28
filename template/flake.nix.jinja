@@ -10,7 +10,7 @@
 {%- if add_lfs %}
     self.lfs = true;
 {%- endif %}
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-{{ nixpkgs_version }}";
 {%- if hooks %}
     git-hooks = {
       url = "github:cachix/git-hooks.nix";

@@ -20,6 +20,17 @@ allow_unfree:
   help: Should unfree packages be allowed?
   default: false
 
+add_lfs:
+  type: bool
+  help: Should Git LFS support be enabled?
+  default: false
+
+lfs_patterns:
+  type: str
+  help: Which files should Git LFS track? (space-separated, e.g. "*.png *.zip")
+  default: ""
+  when: "{{ add_lfs }}"
+
 add_devshell:
   type: bool
   help: Should a devshell be added?

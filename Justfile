@@ -35,7 +35,9 @@ create-test-projects: clean-test-projects
         --data add_git_hooks=true \
         --data add_package=true \
         --data add_app=true \
-        --data add_ci=true
+        --data add_ci=true \
+        --data add_lfs=true \
+        --data lfs_patterns="*.bin"
 
     # Via nix run
     nix run "." -- copy test/nix-run/files --trust --defaults \

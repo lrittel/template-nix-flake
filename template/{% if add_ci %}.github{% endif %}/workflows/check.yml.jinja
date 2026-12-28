@@ -17,6 +17,10 @@ jobs:
     runs-on: {% raw %}${{ matrix.os }}{% endraw %}
     steps:
       - uses: actions/checkout@v7
+{%- if add_lfs %}
+        with:
+          lfs: true
+{%- endif %}
       - uses: cachix/install-nix-action@v32
       - run: nix flake check
 {%- if add_package %}

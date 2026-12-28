@@ -8,6 +8,7 @@ includes a formatter (`nix fmt`), a formatting check (`nix flake check`) and a
 - a devshell with project-specific packages, optionally enabled automatically
   via direnv
 - git hooks (`nixfmt`, `statix`, `deadnix`), if there is a devshell
+- Git LFS support, with the file patterns to track
 - an empty package
 - an app, which runs the package if there is one
 - a GitHub Actions workflow running the checks

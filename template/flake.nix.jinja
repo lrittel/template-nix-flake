@@ -1,8 +1,15 @@
 {%- set hooks = add_devshell and add_git_hooks -%}
+{%- set shell_packages = packages.split() -%}
+{%- if add_lfs and "git-lfs" not in shell_packages -%}
+{%- set shell_packages = shell_packages + ["git-lfs"] -%}
+{%- endif -%}
 {
   description = "{{ description | replace('\\', '\\\\') | replace('"', '\\"') | replace('${', '\\${') }}";
 
   inputs = {
+{%- if add_lfs %}
+    self.lfs = true;
+{%- endif %}
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 {%- if hooks %}
     git-hooks = {
@@ -82,16 +89,23 @@
 {%- endif %}
           in
           pkgs.mkShell {
-{%- if hooks %}
+{%- if hooks and not add_lfs %}
             inherit shellHook;
+{%- endif %}
+{%- if hooks %}
             buildInputs = enabledPackages;
 {%- endif %}
-{%- if packages.split() %}
+{%- if shell_packages %}
             packages = with pkgs; [
-              {{ packages.split() | join('\n') | indent(14) }}
+              {{ shell_packages | join('\n') | indent(14) }}
             ];
 {%- else %}
             packages = [ ];
+{%- endif %}
+{%- if add_lfs %}
+            shellHook = {% if hooks %}shellHook + {% endif %}''
+              git lfs install --local
+            '';
 {%- endif %}
           };
       });

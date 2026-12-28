@@ -2,6 +2,13 @@
 clean-test-projects:
     find test -path "*/files" -exec rm -rf \{\} \+ || true
 
+# Makes a test project its own repository. `use flake` only sees files that Git
+# tracks, and this repository ignores the test projects.
+[group("test")]
+_track-test-project name:
+    git -C "test/{{ name }}/files" init --quiet
+    git -C "test/{{ name }}/files" add .
+
 [group("test")]
 [positional-arguments]
 _create-test-project name *EXTRA_ARGS:
@@ -11,6 +18,7 @@ _create-test-project name *EXTRA_ARGS:
         copier copy . "test/{{ name }}/files" --trust --defaults \
             "$@"
 
+    just _track-test-project "{{ name }}"
     test ! -f "test/{{ name }}/files/.envrc" || direnv allow "test/{{ name }}/files"
 
 [group("test")]
@@ -42,6 +50,7 @@ create-test-projects: clean-test-projects
     # Via nix run
     nix run "." -- copy test/nix-run/files --trust --defaults \
         --data packages="cowsay"
+    just _track-test-project nix-run
     direnv allow test/nix-run/files
 
 [group("test")]
